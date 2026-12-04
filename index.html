@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c1014" />
+    <meta
+      name="description"
+      content="Redquest: AWS architecture for a live-game migration. A fictional studio pilots one of three office servers to the cloud for players in Ireland, the UK, and Poland."
+    />
+    <title>AWS architecture for a live-game migration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=d19" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <main id="main">
+      <header class="intro">
+        <p class="kicker">AWS architecture portfolio · fictional MMO studio</p>
+        <h1>AWS architecture for a live-game migration.</h1>
+        <div class="intro-grid">
+          <div class="intro-copy">
+            <p class="lede">
+              Redquest, a fictional studio, hosts the game on physical servers for players in
+              Ireland, the UK, and Poland. The goal is to migrate <strong>one of those three
+              servers</strong> to AWS as a pilot, keep two in the office as a control, then judge
+              whether a full cloud move should follow.
+            </p>
+            <p class="lede">
+              Work started with discovery questions, then a whiteboarded architecture. The proof of
+              concept is split into pillars (processing, storage, database, security, and network)
+              so each piece answers a principal stakeholder concern.
+            </p>
+            <p class="actions">
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/1.%20MMORPG%20Architecture%20Overview.md">Open the architecture</a>
+              <a class="btn btn-ghost" href="https://github.com/testing54646346/AWS_Architecture_Portfolio">GitHub repo</a>
+            </p>
+          </div>
+          <dl class="stats" aria-label="At a glance">
+            <div>
+              <dt>1 of 3</dt>
+              <dd>servers to AWS first</dd>
+            </div>
+            <div>
+              <dt>4</dt>
+              <dd>stakeholders in discovery</dd>
+            </div>
+            <div>
+              <dt>11</dt>
+              <dd>hands-on labs, then deleted</dd>
+            </div>
+            <div>
+              <dt>3</dt>
+              <dd>player countries</dd>
+            </div>
+            <div>
+              <dt>10,000</dt>
+              <dd>players at discovery</dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      <section class="pillars" aria-labelledby="pillars-h">
+        <header class="section-head">
+          <p class="section-index">01</p>
+          <div>
+            <h2 id="pillars-h">The Pillars</h2>
+            <p class="section-lead">A short walkthrough of the different architectural pillars of the use case. Broken into different principal areas for easier comprehension. Each pillar is supported by several practical labs. Each lab references its parent pillar.</p>
+          </div>
+        </header>
+        <div class="pillar-split">
+          <ul class="pillar-nav" role="tablist" aria-label="Architecture pillars">
+            <li>
+              <button type="button" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">
+                <span>01</span> Overview
+              </button>
+            </li>
+            <li>
+              <button type="button" role="tab" id="tab-processing" aria-controls="panel-processing" aria-selected="false" tabindex="-1">
+                <span>02</span> Processing
+              </button>
+            </li>
+            <li>
+              <button type="button" role="tab" id="tab-storage" aria-controls="panel-storage" aria-selected="false" tabindex="-1">
+                <span>03</span> Storage
+              </button>
+            </li>
+            <li>
+              <button type="button" role="tab" id="tab-database" aria-controls="panel-database" aria-selected="false" tabindex="-1">
+                <span>04</span> Database
+              </button>
+            </li>
+            <li>
+              <button type="button" role="tab" id="tab-security" aria-controls="panel-security" aria-selected="false" tabindex="-1">
+                <span>05</span> Security
+              </button>
+            </li>
+            <li>
+              <button type="button" role="tab" id="tab-network" aria-controls="panel-network" aria-selected="false" tabindex="-1">
+                <span>06</span> Network
+              </button>
+            </li>
+          </ul>
+          <div class="pillar-panels">
+            <article id="panel-overview" class="pillar-panel is-active" role="tabpanel" aria-labelledby="tab-overview">
+              <h3>Overview</h3>
+              <p>
+                Overview of the architecture and use case. Redquest has three office servers, about
+                10,000 players in Ireland, the UK, and Poland, and a team who will only move one
+                server first. Discovery with four stakeholders (CEO, lead developer, IT, and
+                security) turned their priorities into a hybrid pilot, with two racks staying in
+                the office as the control.
+              </p>
+              <p>
+                The rest of the document maps their concerns to AWS through visible methods such as
+                questions, diagrams, and an architecture approved by the stakeholders. Services
+                show up where they earn positive outcomes (uptime, data in the EU, cost, and room
+                to grow). The other pillars are neighbouring areas required for an efficient and
+                secure setup.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/1.%20MMORPG%20Architecture%20Overview.md">Open Overview</a>
+            </article>
+            <article id="panel-processing" class="pillar-panel" role="tabpanel" aria-labelledby="tab-processing" hidden>
+              <h3>Processing</h3>
+              <p>
+                Redquest's office racks were already over capacity. Updates meant hours of
+                downtime, and a new physical server took weeks to order. This pillar is the game
+                world itself: how one of those three servers runs in AWS during the pilot, with
+                extra machines coming online when player load rises.
+              </p>
+              <p>
+                The same volume as the office servers was maintained so the control comparison was
+                fair, then Auto Scaling was proposed so seasonal peaks and content launches did not
+                overload the servers. Monitoring sat on both office and cloud (Datadog) so the team
+                could prove the pilot through solid data. The write-up also covers the load
+                balancer on the drawing: the path players use to reach the world.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/2.%20MMORPG%20Architecture%20Processing.md">Open Processing</a>
+            </article>
+            <article id="panel-storage" class="pillar-panel" role="tabpanel" aria-labelledby="tab-storage" hidden>
+              <h3>Storage</h3>
+              <p>
+                Game patches, world files, and old marketing campaigns were split across shared
+                drives and laptops. The marketing team still wanted anniversary assets years later,
+                but disks filled and files vanished. This pillar is where those files live once the
+                pilot is on AWS: storage for what players need this quarter as well as cheaper
+                archive storage for history.
+              </p>
+              <p>
+                Active assets sit in Amazon S3, close to the game servers. Older campaigns go to
+                Glacier-class archive so the studio keeps the history without paying live-game
+                prices. AWS DataSync is the planned path from the office, which answers data-loss
+                questions via migration such as “how do we move without losing the library”.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/3.%20MMORPG%20Architecture%20Storage.md">Open Storage</a>
+            </article>
+            <article id="panel-database" class="pillar-panel" role="tabpanel" aria-labelledby="tab-database" hidden>
+              <h3>Database</h3>
+              <p>
+                Player accounts, characters, activity history, location and language are key data
+                needed for daily operations. This pillar is how that data leaves the office racks,
+                dedicated locations, and stays in sync until physical server cutover so the CEO's
+                data-loss concern is answered.
+              </p>
+              <p>
+                This is addressed through a managed database on Amazon RDS, with AWS Database
+                Migration Service keeping the old and new copies aligned, plus tested backups
+                before the pilot is determined a success. The relational shape (player to character
+                to history) is why this is a database conversation in a customer workshop.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/4.%20MMORPG%20Architecture%20Database.md">Open Database</a>
+            </article>
+            <article id="panel-security" class="pillar-panel" role="tabpanel" aria-labelledby="tab-security" hidden>
+              <h3>Security</h3>
+              <p>
+                IT needs the company's existing sign-on to work with AWS. The security specialist
+                needs player data protected and attacks spotted. This pillar is identity,
+                encryption, and threat detection for the hybrid period, when office and cloud both
+                exist.
+              </p>
+              <p>
+                Staff keep the same front door they already use (IAM Identity Center). Data is
+                encrypted at rest and in transit. GuardDuty and CloudTrail watch for odd behaviour.
+                Shield and WAF sit on the drawing for floods and bad traffic. Security has
+                visibility on who can sign in, what is logged, and how the studio stays inside
+                dedicated data-protection rules while one world is in the cloud.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/5.%20MMORPG%20Architecture%20Security.md">Open Security</a>
+            </article>
+            <article id="panel-network" class="pillar-panel" role="tabpanel" aria-labelledby="tab-network" hidden>
+              <h3>Network</h3>
+              <p>
+                The underlying layers supporting public paths for players, private paths for
+                databases and admin, and the office link during the hybrid pilot. This is the
+                foundational layer for everything from data flow to instance traffic. The other
+                pillars are underpinned by this.
+              </p>
+              <p>
+                The network determines who is on the internet, what stays inside, how one office
+                server talks to AWS without exposing the control racks. Phase 1 lives in Ireland
+                (eu-west-1), closest to the Ireland and UK player base. Two availability zones
+                replace the single-office power risk. The Site-to-Site VPN is on the drawing for
+                the hybrid link. Poland capacity is a later phase.
+              </p>
+              <a class="btn btn-primary" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/6.%20MMORPG%20Architecture%20Network.md">Open Network</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="phases" aria-labelledby="phases-h">
+        <header class="section-head">
+          <p class="section-index">02</p>
+          <div>
+            <h2 id="phases-h">The Phases</h2>
+            <p class="section-lead">
+              Redquest moves one server first. Later phases wait on a stakeholder decision at
+              pilot exit, with the office racks still live as the fallback.
+            </p>
+          </div>
+        </header>
+        <ol class="phase-list">
+          <li>
+            <p class="phase-kicker">Phase 1</p>
+            <h3>Hybrid pilot</h3>
+            <p>
+              One of three office servers runs in AWS Ireland (eu-west-1), closest to the Ireland
+              and UK player base. The other two stay in the office as the control so the team can
+              compare uptime, cost, and player data against a live baseline. The pilot succeeds
+              when no player data is lost and peak load does not force logouts.
+            </p>
+          </li>
+          <li>
+            <p class="phase-kicker">Phase 2</p>
+            <h3>Remaining office servers</h3>
+            <p>
+              If the pilot meets the exit criteria (no data loss, no capacity-forced logouts,
+              patches without hours of downtime, cost inside the ceiling), the other two racks
+              move the same way. The office copy stays the fallback until that call is made.
+            </p>
+          </li>
+          <li>
+            <p class="phase-kicker">Phase 3</p>
+            <h3>Grow later</h3>
+            <p>
+              Poland is a growing player base. Extra capacity, edge delivery, and container
+              packaging wait until the hybrid bet is proven. This is expansion after Phase 1 and
+              Phase 2, when the studio has numbers from the control comparison.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="decisions" aria-labelledby="decisions-h">
+        <header class="section-head">
+          <p class="section-index">03</p>
+          <div>
+            <h2 id="decisions-h">The Approach</h2>
+            <p class="section-lead">
+              Work began with deep discovery across four stakeholders, then architecture diagrams
+              that split the design into pillars. Proof of concept is the labs built on that map.
+            </p>
+          </div>
+        </header>
+        <ol class="cards">
+          <li>
+            <p class="card-kicker">Hybrid migration</p>
+            <h3>One server to AWS, two stay in the office</h3>
+            <p>
+              Redquest does not lift the whole fleet on day one. One of three live servers runs in
+              AWS during the pilot. The other two stay as the control until success is proven
+              according to stakeholder criteria.
+            </p>
+          </li>
+          <li>
+            <p class="card-kicker">Discovery first</p>
+            <h3>Understand stakeholder concerns and priorities</h3>
+            <p>
+              CEO, lead developer, IT, and security set the priorities: uptime, player data, cost,
+              and room to grow. The architecture then addressed those points along with dedicated
+              diagrams.
+            </p>
+          </li>
+          <li>
+            <p class="card-kicker">Proof</p>
+            <h3>Eleven labs created for practical proof</h3>
+            <p>
+              The labs revolve around this use case. Diagrams implemented for global architecture
+              visualisation and stakeholder comprehension.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="map" aria-labelledby="map-h">
+        <header class="section-head">
+          <p class="section-index">04</p>
+          <div>
+            <h2 id="map-h">The Map</h2>
+          </div>
+        </header>
+        <figure class="hero">
+          <img
+            src="assets/phase-1-hybrid.png"
+            width="2352"
+            height="1240"
+            alt="Phase 1 hybrid MMO: one world in eu-west-1, two office racks stay live, players in Ireland and the UK."
+          />
+          <figcaption>
+            <span class="plate">Plate 1</span>
+            One world in the cloud; two office racks remain the baseline.
+            <a href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Architecture%20Concepts/MMO/diagrams/phase-1-hybrid.drawio">Source file</a>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="labs" aria-labelledby="labs-h">
+        <header class="section-head">
+          <p class="section-index">05</p>
+          <div>
+            <h2 id="labs-h">The Build</h2>
+            <p class="section-lead">
+              Below is a list of creative labs. More may be added in the future to confirm
+              proof-of-concept points.
+            </p>
+          </div>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Lab</th>
+                <th>Description</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-01-EC2%20Nginx/L1-01-EC2%20Nginx.md">L1-01</a></td>
+                <td data-label="Description">EC2 Instance: one machine answering web requests</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-02-S3%20Static%20Hosting/L1-02-S3%20Static%20Hosting.md">L1-02</a></td>
+                <td data-label="Description">S3 Bucket: files served from object storage</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-03-CloudWatch%2BSNS%20Billing/L1-03-CloudWatch%2BSNS%20Billing.md">L1-03</a></td>
+                <td data-label="Description">CloudWatch / SNS: alarms when spend or health looks wrong</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-04-Cost%20Budget/L1-04-Cost%20Budget.md">L1-04</a></td>
+                <td data-label="Description">AWS Budgets: a budget that emails before the bill surprises you</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-05-RDS/L1-05-RDS.md">L1-05</a></td>
+                <td data-label="Description">Amazon RDS: a managed SQL database</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-06-DynamoDB/L1-06-DynamoDB.md">L1-06</a></td>
+                <td data-label="Description">DynamoDB: a key-value table for fast lookups</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-07-VPC%20Public%2BPrivate%20Subnets/L1-07-VPC%20Public%2BPrivate%20Subnets.md">L1-07</a></td>
+                <td data-label="Description">VPC: public vs private network split</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-08-IAM%20Users%2BGroups/L1-08-IAM%20Users%2BGroups.md">L1-08</a></td>
+                <td data-label="Description">IAM: who is allowed to do what</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-09-Auto%20Scaling%20Group/L1-09-Auto%20Scaling%20Group.md">L1-09</a></td>
+                <td data-label="Description">Auto Scaling Group: extra servers when load rises</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%201%20Projects/L1-10-Lambda/L1-10-Lambda.md">L1-10</a></td>
+                <td data-label="Description">AWS Lambda: code that runs on an event, no server to mind</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+              <tr>
+                <td data-label="Lab"><a class="lab-id" href="https://github.com/testing54646346/AWS_Architecture_Portfolio/blob/main/Level%202%20Projects/L2-01-ASG%20Datadog%2BNginx/L2-01-ASG%20Datadog%2BNginx.md">L2-01</a></td>
+                <td data-label="Description">Auto Scaling + Datadog: a monitor on every new server</td>
+                <td data-label="Status"><span class="badge-live">BUILT</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="js/site.js?v=d19"></script>
+  </body>
+</html>
